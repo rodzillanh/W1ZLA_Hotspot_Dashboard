@@ -63,7 +63,14 @@ IMAGE_NAME="hotspot-dashboard:latest"
 CONTAINER_NAME="hotspot-dashboard"
 
 echo "==> Recording build commit (read by the Version tab's update check)..."
-git rev-parse HEAD > BUILD_COMMIT 2>/dev/null || echo "unknown" > BUILD_COMMIT
+# safe.directory per invocation: Unraid permission resets can leave this
+# checkout owned by another user, and git then refuses with "dubious
+# ownership" -- silently recording "unknown". A one-off -c override, not
+# a persisted config change (root's ~/.gitconfig may not survive a reboot).
+git -c safe.directory="$SCRIPT_DIR" -C "$SCRIPT_DIR" rev-parse HEAD > BUILD_COMMIT 2>/dev/null || echo "unknown" > BUILD_COMMIT
+if [ "$(cat BUILD_COMMIT)" = "unknown" ]; then
+    echo "    (warning: couldn't read the git commit -- the Version tab's update check won't work for this build)"
+fi
 
 echo "==> Building image..."
 docker build -t "$IMAGE_NAME" .
