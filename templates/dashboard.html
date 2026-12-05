@@ -5827,6 +5827,9 @@ function computeDvChips(hs) {
     if (hs.nxdn_status_enabled) {
         dvChips.push({ mode: 'NXDN', val: hs.nxdn_reflector ? `TG ${hs.nxdn_reflector}` : 'not linked', linked: !!hs.nxdn_reflector });
     }
+    if (hs.m17_status_enabled) {
+        dvChips.push({ mode: 'M17', val: hs.m17_reflector || 'not linked', linked: !!hs.m17_reflector });
+    }
     return dvChips;
 }
 function moveIfNeeded(el, targetContainer) {
@@ -14235,6 +14238,9 @@ function openHotspotDrawer(hotspotId) {
         if (hs.nxdn_status_enabled) {
             dvRows.push({ mode: 'NXDN', val: hs.nxdn_reflector ? `TG ${hs.nxdn_reflector}` : 'Not linked (yet)', linked: !!hs.nxdn_reflector });
         }
+        if (hs.m17_status_enabled) {
+            dvRows.push({ mode: 'M17', val: hs.m17_reflector || 'Not linked (yet)', linked: !!hs.m17_reflector });
+        }
         if (dvRows.length) {
             dvNetworkHtml = `
             <div class="hs-drawer-section" style="margin-top:10px">
@@ -14778,6 +14784,10 @@ function renderHotspotSettingsFields(hs, cfg) {
             <span class="hs-toggle-label">NXDN reflector status</span>
             <div class="hs-switch" id="hsf-nxdn-status-enabled" onclick="hsToggleField(this, 'nxdn_status_enabled')"></div>
         </div>
+        <div class="hs-toggle-row">
+            <span class="hs-toggle-label">M17 reflector status</span>
+            <div class="hs-switch" id="hsf-m17-status-enabled" onclick="hsToggleField(this, 'm17_status_enabled')"></div>
+        </div>
         <div class="hs-help" style="margin-top:-6px;margin-bottom:8px">Read-only "currently linked" display in this card's drawer, checked on the same slow ~30 min cycle as frequency/duplex above -- no link/unlink control.</div>`;
     }
 
@@ -14831,6 +14841,7 @@ function renderHotspotSettingsFields(hs, cfg) {
         document.getElementById('hsf-ysf-status-enabled').classList.toggle('on', !!cfg.ysf_status_enabled);
         document.getElementById('hsf-p25-status-enabled').classList.toggle('on', !!cfg.p25_status_enabled);
         document.getElementById('hsf-nxdn-status-enabled').classList.toggle('on', !!cfg.nxdn_status_enabled);
+        document.getElementById('hsf-m17-status-enabled').classList.toggle('on', !!cfg.m17_status_enabled);
     }
     document.getElementById('hsf-enabled').classList.toggle('on', cfg.enabled !== false);
     document.getElementById('hsf-portable').classList.toggle('on', !!cfg.portable);
@@ -15866,8 +15877,9 @@ const FLEET_LINE_DASHES  = [[], [6, 3], [2, 2], [8, 3, 2, 3], [1, 3]];
 // 6th entry (--danger) added for DVSwitch -- FLEET_MODE_COLOR_VARS is
 // indexed positionally (mode_breakdown[i] % length), so a 6th mode with no
 // 6th color would silently land back on index 0 and collide with
-// whichever mode is currently busiest, not necessarily DMR.
-const FLEET_MODE_COLOR_VARS     = ['--accent', '--link', '--caution', '--fav-color', '--text-dim', '--danger'];
+// whichever mode is currently busiest, not necessarily DMR. 7th (--good)
+// added for M17 for the same reason.
+const FLEET_MODE_COLOR_VARS     = ['--accent', '--link', '--caution', '--fav-color', '--text-dim', '--danger', '--good'];
 const FLEET_HOTSPOT_COLOR_VARS  = ['--link', '--fav-color', '--accent', '--text-dim', '--caution'];
 // Past this many individual lines, the 5-color x 5-dash palette repeats and
 // the legend gets hard to scan -- the rest get folded into one "Other" line.

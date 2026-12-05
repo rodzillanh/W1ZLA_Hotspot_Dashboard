@@ -1666,6 +1666,7 @@
             if (hs.ysf_status_enabled) c.push(["YSF", hs.ysf_reflector || "not linked", !!hs.ysf_reflector]);
             if (hs.p25_status_enabled) c.push(["P25", hs.p25_reflector ? "TG " + hs.p25_reflector : "not linked", !!hs.p25_reflector]);
             if (hs.nxdn_status_enabled) c.push(["NXDN", hs.nxdn_reflector ? "TG " + hs.nxdn_reflector : "not linked", !!hs.nxdn_reflector]);
+            if (hs.m17_status_enabled) c.push(["M17", hs.m17_reflector || "not linked", !!hs.m17_reflector]);
         }
         return c;
     }

@@ -23,7 +23,7 @@ def _version_tuple(v):
 # version number now, no new names get appended here. See
 # _LAST_NAMED_VERSION below for how APP_CODENAME resolves to None past
 # this list's last entry.
-APP_VERSION = "5.15"
+APP_VERSION = "5.16"
 VERSION_CODENAMES = [
     "Elvis",            # v3.49 -- Elvis Presley (1935-1977)
     "Bowie",            # v3.50 -- David Bowie (1947-2016)
@@ -335,6 +335,7 @@ DIGEST_HIGHLIGHTS = [
     ("5.13", ["New CW Copy card: Morse decoded from your rig's audio while it's in CW, as a running transcript"]),
     ("5.14", ["CW Copy card shows W1AW, CWops CWT and K1USN SST when they're on the air, with one-tap tuning"]),
     ("5.15", ["Stream Deck Neo support through Bitfocus Companion: HF rig, AllStar, digital voice and station pages"]),
+    ("5.16", ["M17 support for WPSD hotspots: M17 calls show on the cards, and an optional M17 reflector chip"]),
 ]
 
 
@@ -607,13 +608,31 @@ P25_NXDN_LOG_TAIL_LINES = 60
 P25_NXDN_LINKED_PATTERN   = r'(?:Statically linked to reflector|Switched to reflector) (\d+)'
 P25_NXDN_UNLINKED_PATTERN = r'Unlink(?:ed|ing) from reflector'
 
+# M17: log text read from g4klx/M17Gateway's M17Gateway.cpp (master,
+# 2026-12). "Linked to <ref>" fires once the reflector ACKs (same shape as
+# YSF's own confirmed line); "Relinked from <a> to <b>" is a move, so the
+# LAST group is the new reflector. The log path follows the same
+# /var/log/pi-star/<Gateway>-YYYY-MM-DD.log convention YSF was confirmed
+# to use -- INFERRED for M17Gateway, not checked on a real hotspot yet.
+# (M17 itself was removed from upstream MMDVMHost in July 2025; WPSD's
+# build still carries it. MMDVMHost's call lines, read from the last
+# upstream M17Control.cpp, are "M17, received RF|network voice
+# transmission from X to Y" / "... end of transmission from X to Y, ...",
+# which the generic call/end parsing below already handles.)
+M17_LOG_GLOB        = "/var/log/pi-star/M17Gateway-*.log"
+M17_LOG_TAIL_LINES  = 60
+M17_LINKED_PATTERN   = r'(?:Linked to|Relinked from .+? to|Switched to reflector) (.+?)(?: by remote command| due to inactivity)?$'
+M17_UNLINKED_PATTERN = r'Unlinked from|Unlinking from|Link failed with|Linking rejected by|Link lost to reflector'
+
 YSF_MARKER  = "===YSF_LINK==="
 P25_MARKER  = "===P25_LINK==="
 NXDN_MARKER = "===NXDN_LINK==="
+M17_MARKER  = "===M17_LINK==="
 
 
 def build_hotspot_info_cmd(
-    ysf_enabled: bool = False, p25_enabled: bool = False, nxdn_enabled: bool = False
+    ysf_enabled: bool = False, p25_enabled: bool = False, nxdn_enabled: bool = False,
+    m17_enabled: bool = False,
 ) -> str:
     """Extends HOTSPOT_INFO_CHECK_CMD (frequency/duplex/identity) with an
     optional tail of each enabled digital-voice gateway's own log, one more
@@ -643,6 +662,12 @@ def build_hotspot_info_cmd(
             f"; echo {NXDN_MARKER}"
             f'; L=$(ls -1tr {NXDN_LOG_GLOB} 2>/dev/null | tail -1)'
             f'; tail -n {P25_NXDN_LOG_TAIL_LINES} "$L" 2>/dev/null'
+        )
+    if m17_enabled:
+        cmd += (
+            f"; echo {M17_MARKER}"
+            f'; L=$(ls -1tr {M17_LOG_GLOB} 2>/dev/null | tail -1)'
+            f'; tail -n {M17_LOG_TAIL_LINES} "$L" 2>/dev/null'
         )
     return cmd
 
@@ -878,7 +903,9 @@ BER_PATTERN        = r"BER: (\d+\.?\d*)%"
 # P25 reports RSSI as "RSSI: -115/-47/-54 dBm" (min/avg/max).
 # Capture just the first (minimum) value; DMR reports a single value.
 RSSI_PATTERN       = r"RSSI: (-?\d+)"
-MODE_PATTERN       = r"DMR|D-Star|YSF|P25|NXDN"
+# M17 lines start "M17, received ..." -- the lookahead keeps a reflector
+# NAME containing "M17" (e.g. a DMR/YSF line "to M17-USA") from matching.
+MODE_PATTERN       = r"DMR|D-Star|YSF|P25|NXDN|M17(?=,)"
 # Confirmed live, real WPSD MMDVM log capture -- e.g. "...to TG 91, 1.1
 # seconds, 66% packet loss, BER: 0.0%". Only ever seen on NETWORK-received
 # transmissions (not RF-received ones) -- and network transmissions never

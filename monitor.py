@@ -262,8 +262,9 @@ class FleetMonitor:
         ysf_on  = bool(hotspot.get("ysf_status_enabled"))
         p25_on  = bool(hotspot.get("p25_status_enabled"))
         nxdn_on = bool(hotspot.get("nxdn_status_enabled"))
+        m17_on  = bool(hotspot.get("m17_status_enabled"))
         try:
-            info_cmd = config.build_hotspot_info_cmd(ysf_on, p25_on, nxdn_on)
+            info_cmd = config.build_hotspot_info_cmd(ysf_on, p25_on, nxdn_on, m17_on)
             raw_output = self._ssh_exec(hotspot, info_cmd, config.SSH_TIMEOUT).splitlines()
             info_lines, sections = self._split_hotspot_info_sections(raw_output)
             rx_mhz = tx_mhz = None
@@ -326,6 +327,12 @@ class FleetMonitor:
                 )
                 if matched:
                     updates["nxdn_reflector"] = value
+            if m17_on:
+                value, matched = self._parse_reflector_link(
+                    sections.get("m17", []), config.M17_LINKED_PATTERN, config.M17_UNLINKED_PATTERN
+                )
+                if matched:
+                    updates["m17_reflector"] = value
 
             # ircDDBGateway (D-STAR) current reflector, on this SAME slow
             # cadence -- feeds ircddb_reflector, the card-level Digital
@@ -623,6 +630,9 @@ class FleetMonitor:
                 sections[current_key] = []
             elif stripped == config.NXDN_MARKER:
                 current_key = "nxdn"
+                sections[current_key] = []
+            elif stripped == config.M17_MARKER:
+                current_key = "m17"
                 sections[current_key] = []
             elif current_key is None:
                 info_lines.append(line)

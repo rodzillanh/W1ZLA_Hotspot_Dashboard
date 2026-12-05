@@ -603,6 +603,8 @@ def api_data():
             entry["p25_status_enabled"] = True
         if hs.get("nxdn_status_enabled"):
             entry["nxdn_status_enabled"] = True
+        if hs.get("m17_status_enabled"):
+            entry["m17_status_enabled"] = True
     ordered_ids = [h["id"] for h in hotspots]
     # Return as an ARRAY so the browser preserves order — JS objects keyed by
     # id strings get silently re-sorted by some engines (especially for
@@ -1915,6 +1917,7 @@ def setup():
             new_hotspot["ysf_status_enabled"]  = "ysf_status_enabled" in request.form
             new_hotspot["p25_status_enabled"]  = "p25_status_enabled" in request.form
             new_hotspot["nxdn_status_enabled"] = "nxdn_status_enabled" in request.form
+            new_hotspot["m17_status_enabled"]  = "m17_status_enabled" in request.form
         # Replace in place at its EXISTING index when editing -- a plain
         # filter-out-then-append (the previous approach) always moved the
         # edited hotspot to the end of the list, which /api/data's own
@@ -2100,6 +2103,9 @@ def api_update_hotspot():
         )
         hotspot["nxdn_status_enabled"] = bool(
             data.get("nxdn_status_enabled", hotspot.get("nxdn_status_enabled", False))
+        )
+        hotspot["m17_status_enabled"] = bool(
+            data.get("m17_status_enabled", hotspot.get("m17_status_enabled", False))
         )
 
     # Replace in place at its EXISTING index -- this route only ever edits

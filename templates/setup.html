@@ -2310,7 +2310,8 @@
                         data-ysf-status-enabled="{{ hs.get('ysf_status_enabled', False) }}"
                         data-p25-status-enabled="{{ hs.get('p25_status_enabled', False) }}"
                         data-nxdn-status-enabled="{{ hs.get('nxdn_status_enabled', False) }}"
-                        onclick="editHotspot(this.dataset.id, this.dataset.name, this.dataset.ip, this.dataset.user, this.dataset.pass, this.dataset.lat, this.dataset.lon, this.dataset.bmid, this.dataset.type, this.dataset.aslNode, this.dataset.cardUrl, this.dataset.sa818ConfPath, this.dataset.openspot4ExtraPass, this.dataset.enabled, this.dataset.portable, this.dataset.dvswitchEnabled, this.dataset.dvswitchPorts, this.dataset.audioMeterEnabled, this.dataset.ircddbEnabled, this.dataset.ircddbPort, this.dataset.ircddbPassword, this.dataset.ircddbCallsign, this.dataset.ysfStatusEnabled, this.dataset.p25StatusEnabled, this.dataset.nxdnStatusEnabled)">
+                        data-m17-status-enabled="{{ hs.get('m17_status_enabled', False) }}"
+                        onclick="editHotspot(this.dataset.id, this.dataset.name, this.dataset.ip, this.dataset.user, this.dataset.pass, this.dataset.lat, this.dataset.lon, this.dataset.bmid, this.dataset.type, this.dataset.aslNode, this.dataset.cardUrl, this.dataset.sa818ConfPath, this.dataset.openspot4ExtraPass, this.dataset.enabled, this.dataset.portable, this.dataset.dvswitchEnabled, this.dataset.dvswitchPorts, this.dataset.audioMeterEnabled, this.dataset.ircddbEnabled, this.dataset.ircddbPort, this.dataset.ircddbPassword, this.dataset.ircddbCallsign, this.dataset.ysfStatusEnabled, this.dataset.p25StatusEnabled, this.dataset.nxdnStatusEnabled, this.dataset.m17StatusEnabled)">
                     Edit
                 </button>
                 <form action="/api/delete_hotspot/{{ hs.id }}" method="POST" style="margin:0">
@@ -2410,6 +2411,9 @@
                 <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
                     <input type="checkbox" id="hs-nxdn-status-enabled"> NXDN
                 </label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                    <input type="checkbox" id="hs-m17-status-enabled"> M17
+                </label>
             </div>
         </div>
         <div class="form-grid" style="margin-bottom:10px;display:none" id="hs-asl-fields">
@@ -2495,6 +2499,7 @@
                 <input type="checkbox" name="ysf_status_enabled" id="form-ysf-status-enabled" style="display:none">
                 <input type="checkbox" name="p25_status_enabled" id="form-p25-status-enabled" style="display:none">
                 <input type="checkbox" name="nxdn_status_enabled" id="form-nxdn-status-enabled" style="display:none">
+                <input type="checkbox" name="m17_status_enabled" id="form-m17-status-enabled" style="display:none">
                 <button class="btn btn-primary" onclick="submitHotspot(event)">Save hotspot</button>
             </form>
             <button class="btn btn-danger btn-sm" onclick="clearHotspotForm()" style="margin-left:auto">Clear</button>
@@ -3358,9 +3363,10 @@ function submitHotspot(e) {
     document.getElementById('form-ysf-status-enabled').checked  = document.getElementById('hs-ysf-status-enabled').checked;
     document.getElementById('form-p25-status-enabled').checked  = document.getElementById('hs-p25-status-enabled').checked;
     document.getElementById('form-nxdn-status-enabled').checked = document.getElementById('hs-nxdn-status-enabled').checked;
+    document.getElementById('form-m17-status-enabled').checked  = document.getElementById('hs-m17-status-enabled').checked;
 }
 
-function editHotspot(id, name, ip, user, pass, lat, lon, bmid, type, aslNode, cardUrl, sa818ConfPath, openspot4ExtraPass, enabled, portable, dvswitchEnabled, dvswitchPorts, audioMeterEnabled, ircddbEnabled, ircddbPort, ircddbPassword, ircddbCallsign, ysfStatusEnabled, p25StatusEnabled, nxdnStatusEnabled) {
+function editHotspot(id, name, ip, user, pass, lat, lon, bmid, type, aslNode, cardUrl, sa818ConfPath, openspot4ExtraPass, enabled, portable, dvswitchEnabled, dvswitchPorts, audioMeterEnabled, ircddbEnabled, ircddbPort, ircddbPassword, ircddbCallsign, ysfStatusEnabled, p25StatusEnabled, nxdnStatusEnabled, m17StatusEnabled) {
     document.getElementById('hs-id').value      = id;
     document.getElementById('hs-name').value    = name;
     document.getElementById('hs-ip').value      = ip;
@@ -3388,6 +3394,7 @@ function editHotspot(id, name, ip, user, pass, lat, lon, bmid, type, aslNode, ca
     document.getElementById('hs-ysf-status-enabled').checked  = ysfStatusEnabled === 'True';
     document.getElementById('hs-p25-status-enabled').checked  = p25StatusEnabled === 'True';
     document.getElementById('hs-nxdn-status-enabled').checked = nxdnStatusEnabled === 'True';
+    document.getElementById('hs-m17-status-enabled').checked  = m17StatusEnabled === 'True';
     onHotspotTypeChange();
     onDvswitchToggle();
     onIrcddbToggle();
@@ -3408,6 +3415,7 @@ function clearHotspotForm() {
     document.getElementById('hs-ysf-status-enabled').checked  = false;
     document.getElementById('hs-p25-status-enabled').checked  = false;
     document.getElementById('hs-nxdn-status-enabled').checked = false;
+    document.getElementById('hs-m17-status-enabled').checked  = false;
     onHotspotTypeChange();
     onDvswitchToggle();
     onIrcddbToggle();

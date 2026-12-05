@@ -129,6 +129,9 @@ class HotspotStatus:
     ysf_reflector: Optional[str] = None
     p25_reflector: Optional[str] = None
     nxdn_reflector: Optional[str] = None
+    # M17 (M17Gateway) -- same sticky log-tail treatment; a reflector name
+    # plus module, e.g. "M17-USA C" (see config.M17_*).
+    m17_reflector: Optional[str] = None
     # D-STAR (ircDDBGateway) -- same sticky treatment as the three above,
     # but populated by a periodic UDP status() call on the SAME slow
     # cadence (see monitor.py's check_one_slow), not the drawer's own

@@ -121,9 +121,19 @@
 
         <div class="release">
             <div class="release-header">
+                <span class="release-version">v5.16</span>
+                <span class="release-date">December 2026</span>
+                <span class="release-tag">current</span>
+            </div>
+            <ul class="change-list">
+                <li><span>M17 on WPSD hotspots</span> &mdash; an M17 call now shows on the hotspot card like any other mode (caller, destination, BER, RSSI), and counts in Hotspot Activity's mode bar with its own colour. A new <b>M17 reflector status</b> switch (Settings &rarr; Hotspots, or the card's gear drawer, next to YSF/P25/NXDN) adds an M17 chip showing the reflector and module M17Gateway is linked to, e.g. "M17-USA C", checked on the same ~30 min cycle as YSF. Read-only, no link/unlink control. Also published to Home Assistant over MQTT when enabled</li>
+            </ul>
+        </div>
+
+        <div class="release">
+            <div class="release-header">
                 <span class="release-version">v5.15</span>
                 <span class="release-date">November 2026</span>
-                <span class="release-tag">current</span>
             </div>
             <ul class="change-list">
                 <li><span>Stream Deck Neo, through Bitfocus Companion</span> &mdash; four pages of live keys, flipped with the Neo's touch points. <b>HF rig</b>: W1AW now/next, NCDXF beacons, FT8 on 20 and 40 m, SSTV listen/stop, switch to CW, the last callsign the CW decoder heard, rig power. <b>AllStar</b>: your five pinned favourites (green linked, red keyed, cyan monitor), a connect/monitor/local-monitor mode key, Multi-connect, Disconnect all. <b>Digital voice</b>: Brandmeister talkgroup and D-STAR reflector favourites, unlink all, YSF link, who's on air. <b>Station</b>: hotspot status, next satellite pass, 20 m conditions, UTC and local time. The dashboard paints the keys through Companion's remote-control API, and the keys send presses back, so every action goes through the same checks as the browser. Destructive keys (Disconnect all, Brandmeister unlink, rig off) need a hold. Settings &rarr; Integrations &rarr; Stream Deck</li>

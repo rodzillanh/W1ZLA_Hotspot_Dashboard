@@ -134,6 +134,11 @@ def _entity_list(hotspot: dict) -> list:
             "name": "NXDN Talkgroup",
             "value_template": "{{ value_json.nxdn_talkgroup }}",
         }))
+    if hotspot.get("m17_status_enabled"):
+        entities.append(("sensor", "m17_reflector", {
+            "name": "M17 Reflector",
+            "value_template": "{{ value_json.m17_reflector }}",
+        }))
     return entities
 
 
@@ -373,6 +378,7 @@ class MqttPublisher:
             "ysf_reflector":   hotspot_status.get("ysf_reflector") or "Not linked",
             "p25_talkgroup":   hotspot_status.get("p25_reflector") or "Not linked",
             "nxdn_talkgroup":  hotspot_status.get("nxdn_reflector") or "Not linked",
+            "m17_reflector":   hotspot_status.get("m17_reflector") or "Not linked",
         }
         try:
             self._client.publish(f"{STATE_PREFIX}/{node}/state", json.dumps(payload))
