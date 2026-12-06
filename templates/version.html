@@ -121,9 +121,19 @@
 
         <div class="release">
             <div class="release-header">
-                <span class="release-version">v5.16</span>
+                <span class="release-version">v5.17</span>
                 <span class="release-date">December 2026</span>
                 <span class="release-tag">current</span>
+            </div>
+            <ul class="change-list">
+                <li><span>Stuck "ACTIVE" call fixed</span> &mdash; a WPSD card could stay "ACTIVE" with a counting timer long after a transmission ended, if the log had no end-of-transmission line. MMDVM log times are UTC but were read as the dashboard's local time, which put them hours in the future, so the 30-second "no new activity, call is over" check never fired. Times are now read as UTC. "RF/network user has timed out" (the hotspot's transmit time limit) now also ends the call, as do the end lines for DMR data bursts (GPS/SMS)</li>
+            </ul>
+        </div>
+
+        <div class="release">
+            <div class="release-header">
+                <span class="release-version">v5.16</span>
+                <span class="release-date">December 2026</span>
             </div>
             <ul class="change-list">
                 <li><span>M17 on WPSD hotspots</span> &mdash; an M17 call now shows on the hotspot card like any other mode (caller, destination, BER, RSSI), and counts in Hotspot Activity's mode bar with its own colour. A new <b>M17 reflector status</b> switch (Settings &rarr; Hotspots, or the card's gear drawer, next to YSF/P25/NXDN) adds an M17 chip showing the reflector and module M17Gateway is linked to, e.g. "M17-USA C", checked on the same ~30 min cycle as YSF. Read-only, no link/unlink control. Also published to Home Assistant over MQTT when enabled</li>

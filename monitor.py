@@ -1541,8 +1541,13 @@ class FleetMonitor:
         if not m:
             return None
         try:
+            # MMDVMHost writes its log in UTC. A naive datetime's .timestamp()
+            # assumes the CONTAINER's local zone (TZ=America/New_York in
+            # docker-update.sh), which put every line ~5 h in the future --
+            # so the ACTIVE_TIMEOUT stale-header check never fired and a call
+            # with no end line stayed "ACTIVE" until the next end line.
             dt = datetime.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S")
-            return dt.timestamp()
+            return dt.replace(tzinfo=datetime.timezone.utc).timestamp()
         except ValueError:
             return None
 
